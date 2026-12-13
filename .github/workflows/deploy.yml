@@ -1,0 +1,42 @@
+name: Déployer Space Labs
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: space-labs-education
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: education
+      url: https://edu.lts-dev.org/
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Générer le site et les présentations
+        run: node website/site.mjs
+      - name: Installer sshpass
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes sshpass
+      - name: Publier sur IONOS en SFTP
+        env:
+          IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          IONOS_SFTP_USERNAME: ${{ secrets.IONOS_SFTP_USERNAME }}
+          IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          IONOS_SFTP_KNOWN_HOSTS: ${{ secrets.IONOS_SFTP_KNOWN_HOSTS }}
+          IONOS_EDU_REMOTE_PATH: ${{ secrets.IONOS_EDU_REMOTE_PATH }}
+        run: bash website/deploy-site.sh
