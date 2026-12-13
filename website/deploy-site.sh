@@ -26,8 +26,12 @@ if [[ ! "$IONOS_SFTP_USERNAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
   exit 1
 fi
 
-if [[ ! "$IONOS_REMOTE_PATH" =~ ^/[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/?$ || "$IONOS_REMOTE_PATH" == *..* ]]; then
-  echo 'IONOS_REMOTE_PATH must be an absolute webspace path without parent-directory segments.' >&2
+# Accept an SFTP home directory or a path relative to it.
+IONOS_REMOTE_PATH="${IONOS_REMOTE_PATH//$'\r'/}"
+IONOS_REMOTE_PATH="${IONOS_REMOTE_PATH%$'\n'}"
+if [[ "$IONOS_REMOTE_PATH" != / && "$IONOS_REMOTE_PATH" != . && "$IONOS_REMOTE_PATH" != ./ &&
+      ! "$IONOS_REMOTE_PATH" =~ ^(\./|/)?[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*/?$ ]]; then
+  echo 'Invalid SFTP path. Use slash-separated directory names without spaces or parent segments.' >&2
   exit 1
 fi
 
@@ -69,7 +73,24 @@ if ((${#site_entries[@]} == 0)); then
   exit 1
 fi
 
-target="${IONOS_SFTP_USERNAME}@${IONOS_SFTP_HOST}:${IONOS_REMOTE_PATH%/}/"
-sshpass -e scp -r -o ConnectTimeout=20 -o BatchMode=no -o StrictHostKeyChecking=yes \
-  -o "UserKnownHostsFile=$deploy_tmp/ssh/known_hosts" \
-  "${site_entries[@]}" exports/index.html "$target"
+remote="${IONOS_SFTP_USERNAME}@${IONOS_SFTP_HOST}"
+dest="${IONOS_REMOTE_PATH%/}/"
+options=(-o BatchMode=no -o ConnectTimeout=20 -o StrictHostKeyChecking=yes
+         -o "UserKnownHostsFile=$deploy_tmp/ssh/known_hosts")
+# Prove that the selected directory serves the education domain before replacing files.
+probe="space-labs-$(openssl rand -hex 16).txt"
+openssl rand -hex 24 > "$deploy_tmp/$probe"
+transfer() {
+  sshpass -e sftp -b - "${options[@]}" "$remote" <<< "$1"
+}
+transfer "put $deploy_tmp/$probe ${dest}$probe"
+verified=no
+if curl -fsS --max-time 20 --retry 2 "https://edu.lts-dev.org/$probe" | cmp -s - "$deploy_tmp/$probe"; then
+  verified=yes
+fi
+transfer "rm ${dest}$probe"
+if [[ "$verified" != yes ]]; then
+  echo 'The SFTP directory does not serve the expected file on https://edu.lts-dev.org/. Publication stopped.' >&2
+  exit 1
+fi
+sshpass -e scp -r "${options[@]}" "${site_entries[@]}" exports/index.html "$remote:$dest"

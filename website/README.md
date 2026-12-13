@@ -25,11 +25,11 @@ Les secrets d’organisation déjà accessibles à ce dépôt peuvent aussi êtr
 | `IONOS_SFTP_USERNAME` | Utilisateur SFTP |
 | `IONOS_SFTP_PASSWORD` | Mot de passe du compte |
 | `IONOS_SFTP_KNOWN_HOSTS` | Entrée OpenSSH vérifiée pour cet hôte, comme sur le site principal |
-| `IONOS_REMOTE_PATH` | Chemin absolu du dossier dédié vu depuis SFTP, par exemple `/htdocs/edu` |
+| `IONOS_REMOTE_PATH` | Chemin absolu ou relatif du dossier dédié vu depuis SFTP, par exemple `/htdocs/edu` |
 
 Le [workflow](../.github/workflows/deploy.yml) se lance à chaque push sur `main`
 ou depuis **Actions → Déployer Space Labs → Run workflow** sur `main`.
-Il reconstruit le site puis publie les ressources, les présentations du catalogue et enfin l’accueil.
+Il vérifie le dossier SFTP en déposant un fichier temporaire, en contrôlant son contenu sur https://edu.lts-dev.org/ puis en le retirant. Il publie ensuite les ressources, les présentations du catalogue et enfin l’accueil.
 Les fichiers homonymes sont remplacés. Aucune suppression distante n’est effectuée.
 Pour retirer une ancienne présentation du serveur, supprimer son dossier séparément.
 
