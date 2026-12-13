@@ -88,14 +88,23 @@ if [[ "$dest" != / && "$dest" != ./ ]]; then
   transfer "-mkdir ${dest%/}
 cd $dest"
 fi
-transfer "put $deploy_tmp/$probe ${dest}$probe"
-verified=no
-if curl -fsS --max-time 20 --retry 2 "https://edu.lts-dev.org/$probe" | cmp -s - "$deploy_tmp/$probe"; then
-  verified=yes
-fi
-transfer "rm ${dest}$probe"
-if [[ "$verified" != yes ]]; then
-  echo 'The SFTP directory does not serve the expected file on https://edu.lts-dev.org/. Publication stopped.' >&2
-  exit 1
+verify_destination() {
+  local verified=no
+  transfer "put $deploy_tmp/$probe ${dest}$probe" || return 1
+  if curl -fsS --max-time 20 --retry 2 "https://edu.lts-dev.org/$probe" | cmp -s - "$deploy_tmp/$probe"; then
+    verified=yes
+  fi
+  local main_status
+  main_status=$(curl -sS --max-time 20 -o "$deploy_tmp/main" -w '%{http_code}' "https://lts-dev.org/$probe") || verified=no
+  transfer "rm ${dest}$probe" || exit 1
+  [[ "$verified" == yes && "$main_status" == 404 ]]
+}
+if ! verify_destination; then
+  echo 'Checking whether the SFTP account is already scoped to the education domain.'
+  dest=./
+  if ! verify_destination; then
+    echo 'No verified destination exclusive to edu.lts-dev.org. Publication stopped.' >&2
+    exit 1
+  fi
 fi
 sshpass -e scp -r "${options[@]}" "${site_entries[@]}" exports/index.html "$remote:$dest"

@@ -29,7 +29,7 @@ Les secrets d’organisation déjà accessibles à ce dépôt peuvent aussi êtr
 
 Le [workflow](../.github/workflows/deploy.yml) se lance à chaque push sur `main`
 ou depuis **Actions → Déployer Space Labs → Run workflow** sur `main`.
-Il vérifie le dossier SFTP en déposant un fichier temporaire, en contrôlant son contenu sur https://edu.lts-dev.org/ puis en le retirant. Il publie ensuite les ressources, les présentations du catalogue et enfin l’accueil.
+Il vérifie le dossier SFTP en déposant un fichier temporaire, en contrôlant son contenu sur https://edu.lts-dev.org/ puis en le retirant. Si ce test échoue, il contrôle aussi le dossier de connexion SFTP. Dans les deux cas, le fichier doit être introuvable sur le site principal. Il publie ensuite les ressources, les présentations du catalogue et enfin l’accueil.
 Les fichiers homonymes sont remplacés. Aucune suppression distante n’est effectuée.
 Pour retirer une ancienne présentation du serveur, supprimer son dossier séparément.
 
