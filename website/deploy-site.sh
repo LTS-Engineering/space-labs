@@ -83,6 +83,11 @@ openssl rand -hex 24 > "$deploy_tmp/$probe"
 transfer() {
   sshpass -e sftp "${options[@]}" -b - "$remote" <<< "$1"
 }
+# Create a missing publication directory, but never change its parent.
+if [[ "$dest" != / && "$dest" != ./ ]]; then
+  transfer "-mkdir ${dest%/}
+cd $dest"
+fi
 transfer "put $deploy_tmp/$probe ${dest}$probe"
 verified=no
 if curl -fsS --max-time 20 --retry 2 "https://edu.lts-dev.org/$probe" | cmp -s - "$deploy_tmp/$probe"; then
