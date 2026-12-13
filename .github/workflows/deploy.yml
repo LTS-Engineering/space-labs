@@ -38,5 +38,5 @@ jobs:
           IONOS_SFTP_USERNAME: ${{ secrets.IONOS_SFTP_USERNAME }}
           IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
           IONOS_SFTP_KNOWN_HOSTS: ${{ secrets.IONOS_SFTP_KNOWN_HOSTS }}
-          IONOS_EDU_REMOTE_PATH: ${{ secrets.IONOS_EDU_REMOTE_PATH }}
+          IONOS_REMOTE_PATH: ${{ secrets.IONOS_REMOTE_PATH }}
         run: bash website/deploy-site.sh

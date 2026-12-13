@@ -6,6 +6,12 @@ Le projet accueillera des présentations à projeter en classe et des ateliers p
 
 ## À découvrir
 
-**Un jour chez les astronautes** invite les enfants à suivre une journée à bord de la Station spatiale internationale, du décollage au coucher. [Voir la présentation et son guide](presentations/astronautes/LISEZ-MOI.md)
+### Un jour chez les astronautes
 
-Le [guide des présentations](presentations/README.md) explique comment projeter une ressource hors ligne ou en ajouter une au dépôt. Les [licences](LICENCES.md) précisent les conditions de réutilisation.
+**Résumé.** Les enfants suivent une journée à bord de la Station spatiale internationale, du décollage au coucher. Des extraits vidéo leur montrent comment les astronautes flottent, mangent et se préparent à dormir. Une carte interactive permet de découvrir les pays des personnes qui ont visité la station.
+
+**Public cible.** Classes de maternelle.
+
+[Voir la présentation en Markdown](presentations/astronautes/astronautes.md)
+
+Les [licences](LICENCES.md) précisent les conditions de réutilisation.

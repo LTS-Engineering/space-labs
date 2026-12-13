@@ -25,7 +25,7 @@ Les secrets d’organisation déjà accessibles à ce dépôt peuvent aussi êtr
 | `IONOS_SFTP_USERNAME` | Utilisateur SFTP |
 | `IONOS_SFTP_PASSWORD` | Mot de passe du compte |
 | `IONOS_SFTP_KNOWN_HOSTS` | Entrée OpenSSH vérifiée pour cet hôte, comme sur le site principal |
-| `IONOS_EDU_REMOTE_PATH` | Chemin absolu du dossier dédié vu depuis SFTP, par exemple `/htdocs/edu` |
+| `IONOS_REMOTE_PATH` | Chemin absolu du dossier dédié vu depuis SFTP, par exemple `/htdocs/edu` |
 
 Le [workflow](../.github/workflows/deploy.yml) se lance à chaque push sur `main`
 ou depuis **Actions → Déployer Space Labs → Run workflow** sur `main`.

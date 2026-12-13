@@ -6,7 +6,7 @@ required=(
   IONOS_SFTP_USERNAME
   IONOS_SFTP_PASSWORD
   IONOS_SFTP_KNOWN_HOSTS
-  IONOS_EDU_REMOTE_PATH
+  IONOS_REMOTE_PATH
 )
 
 for name in "${required[@]}"; do
@@ -26,8 +26,8 @@ if [[ ! "$IONOS_SFTP_USERNAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
   exit 1
 fi
 
-if [[ ! "$IONOS_EDU_REMOTE_PATH" =~ ^/[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/?$ || "$IONOS_EDU_REMOTE_PATH" == *..* ]]; then
-  echo 'IONOS_EDU_REMOTE_PATH must be an absolute webspace path without parent-directory segments.' >&2
+if [[ ! "$IONOS_REMOTE_PATH" =~ ^/[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/?$ || "$IONOS_REMOTE_PATH" == *..* ]]; then
+  echo 'IONOS_REMOTE_PATH must be an absolute webspace path without parent-directory segments.' >&2
   exit 1
 fi
 
@@ -69,7 +69,7 @@ if ((${#site_entries[@]} == 0)); then
   exit 1
 fi
 
-target="${IONOS_SFTP_USERNAME}@${IONOS_SFTP_HOST}:${IONOS_EDU_REMOTE_PATH%/}/"
+target="${IONOS_SFTP_USERNAME}@${IONOS_SFTP_HOST}:${IONOS_REMOTE_PATH%/}/"
 sshpass -e scp -r -o ConnectTimeout=20 -o BatchMode=no -o StrictHostKeyChecking=yes \
   -o "UserKnownHostsFile=$deploy_tmp/ssh/known_hosts" \
   "${site_entries[@]}" exports/index.html "$target"
