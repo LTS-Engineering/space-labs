@@ -81,7 +81,7 @@ options=(-o BatchMode=no -o ConnectTimeout=20 -o StrictHostKeyChecking=yes
 probe="space-labs-$(openssl rand -hex 16).txt"
 openssl rand -hex 24 > "$deploy_tmp/$probe"
 transfer() {
-  sshpass -e sftp -b - "${options[@]}" "$remote" <<< "$1"
+  sshpass -e sftp "${options[@]}" -b - "$remote" <<< "$1"
 }
 transfer "put $deploy_tmp/$probe ${dest}$probe"
 verified=no
