@@ -14,4 +14,12 @@ Le projet accueillera des présentations à projeter en classe et des ateliers p
 
 [Voir la présentation en Markdown](presentations/astronautes/astronautes.md)
 
+### Objectif Lune !
+
+Les élèves suivent Artemis II du décollage à l’amerrissage. Ils font varier la poussée, explorent la trajectoire d’Orion sur une carte interactive et reconstituent le voyage.
+
+**Public cible.** CM1 et CM2.
+
+[Voir la présentation en Markdown](presentations/lune/lune.md) · [Préparer la séance](presentations/lune/LISEZ-MOI.md)
+
 Les [licences](LICENCES.md) précisent les conditions de réutilisation.

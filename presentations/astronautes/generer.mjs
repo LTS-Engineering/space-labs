@@ -88,8 +88,8 @@ const slides = source.split(/^## /m).slice(1).map((block, index) => {
       media.push(line + (poster ? '<img class="print-poster" src="' + escape(poster) + '" alt="">' : ''))
     } else if (line.startsWith('<audio ')) {
       audio = line
-    } else if (line.startsWith('<!-- Notes:')) {
-      notes = line.slice('<!-- Notes:'.length, -3).trim()
+    } else if (line.startsWith('<!-- Notes:') || line.startsWith('<!-- Addendum:')) {
+      notes = [notes, line.slice(line.indexOf(':') + 1, -3).trim()].filter(Boolean).join(' ')
     } else if (line.startsWith('<!-- Moment:')) {
       moment = line.slice('<!-- Moment:'.length, -3).trim()
     } else if (line === '<!-- Trombinoscope -->') {
